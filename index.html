@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story - From Discord to Forever</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Amiri:wght@700&family=Indie+Flower&family=VT323&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            outline: none;
+            caret-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ffecd2 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Dancing Script', cursive;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .audio-control:hover { transform: scale(1.1); }
+        .audio-control.playing { animation: pulse-ring 2s infinite; }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255,255,255,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        .scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: all 1s ease;
+        }
+
+        .hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        /* Discord Chat Style */
+        .discord-container {
+            background: #36393f;
+            width: 95%;
+            max-width: 600px;
+            height: 75vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #202225;
+        }
+
+        .discord-header {
+            background: #202225;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #40444b;
+        }
+
+        .discord-header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .discord-header-info h3 {
+            color: #fff;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            font-weight: normal;
+        }
+
+        .discord-header-info span {
+            color: #b9bbbe;
+            font-size: 0.9rem;
+            font-family: sans-serif;
+        }
+
+        .discord-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .discord-message {
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .discord-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .discord-avatar.her { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+        .discord-content {
+            flex: 1;
+        }
+
+        .discord-username {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            font-family: sans-serif;
+        }
+
+        .discord-username.her { color: #9b59b6; }
+        .discord-username.you { color: #e74c3c; }
+
+        .discord-time {
+            color: #72767d;
+            font-size: 0.75rem;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        .discord-text {
+            color: #dcddde;
+            font-size: 1rem;
+            line-height: 1.5;
+            font-family: sans-serif;
+        }
+
+        .discord-text.arabic {
+            direction: rtl;
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 20px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #72767d;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .continue-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: #5865f2;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-family: 'VT323', monospace;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+
+        .continue-btn:hover {
+            background: #4752c4;
+            transform: scale(1.05);
+        }
+
+        /* Intro Scene */
+        .intro-scene {
+            text-align: center;
+            color: white;
+        }
+
+        .intro-scene h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .discord-logo {
+            font-size: 8rem;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .start-btn {
+            padding: 20px 50px;
+            background: #5865f2;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-family: 'VT323', monospace;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            letter-spacing: 3px;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+            background: #4752c4;
+        }
+
+        /* Final Question Scene */
+        .glass-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 60px;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            animation: cardEntry 1s ease;
+        }
+
+        @keyframes cardEntry {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .glass-card h1 {
+            color: #fff;
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .glass-card p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Great Vibes', cursive;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-arabic {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .btn:hover { transform: scale(1.1); }
+
+        /* Reveal Scene */
+        #revealSection {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 2s ease;
+        }
+
+        .teddy-container {
+            font-size: 10rem;
+            position: relative;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .flowers {
+            position: absolute;
+            font-size: 4rem;
+            bottom: -10px;
+            right: -30px;
+            animation: sway 3s infinite ease-in-out;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .gift-card {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 3px solid white;
+            text-align: center;
+            margin-top: 30px;
+            animation: giftEntry 1s ease 0.5s both;
+        }
+
+        @keyframes giftEntry {
+            from { transform: scale(0) rotate(-10deg); opacity: 0; }
+            to { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .gift-code {
+            font-family: 'Courier New', monospace;
+            font-size: 2.5rem;
+            color: #d2691e;
+            background: rgba(255,255,255,0.5);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px dashed #d2691e;
+            margin-top: 10px;
+            letter-spacing: 3px;
+        }
+
+        .final-message {
+            margin-top: 30px;
+            color: white;
+            font-size: 2rem;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .confetti {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="majid-al-mohandis.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="audio-control" id="audioBtn" onclick="toggleMusic()">🎵</div>
+
+    <!-- Scene 1: Intro -->
+    <div class="scene" id="introScene">
+        <div class="intro-scene">
+            <div class="discord-logo">💜</div>
+            <h1>It All Started on Discord...</h1>
+            <p style="font-size: 1.3rem; color: rgba(255,255,255,0.8); margin-bottom: 30px;">
+                January 8, 2026 - The day everything changed
+            </p>
+            <button class="start-btn" onclick="startStory()">OPEN OUR CHAT HISTORY</button>
+        </div>
+    </div>
+
+    <!-- Scene 2: The Beginning (Hard to Get) -->
+    <div class="scene hidden" id="scene1">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">💬</div>
+                <div class="discord-header-info">
+                    <h3>Direct Messages</h3>
+                    <span>Playing hard to get...</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages1"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(2)">What happened next? →</button>
+    </div>
+
+    <!-- Scene 3: The Real Reason -->
+    <div class="scene hidden" id="scene2">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">🔍</div>
+                <div class="discord-header-info">
+                    <h3>The Truth Comes Out</h3>
+                    <span>"if i told u the real reason..."</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages2"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(3)">The confession →</button>
+    </div>
+
+    <!-- Scene 4: The Past & The Apology -->
+    <div class="scene hidden" id="scene3">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">💔</div>
+                <div class="discord-header-info">
+                    <h3>Clearing the Air</h3>
+                    <span>Addressing what happened...</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages3"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(4)">Making up →</button>
+    </div>
+
+    <!-- Scene 5: Getting Closer -->
+    <div class="scene hidden" id="scene4">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">🎮</div>
+                <div class="discord-header-info">
+                    <h3>Getting to Know You</h3>
+                    <span>"im doing better now that im talking to you"</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages4"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(5)">The connection →</button>
+    </div>
+
+    <!-- Scene 6: Moving to Socials -->
+    <div class="scene hidden" id="scene5">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">📱</div>
+                <div class="discord-header-info">
+                    <h3>Beyond Discord</h3>
+                    <span>"leshhh goo"</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages5"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(6)">My thoughts →</button>
+    </div>
+
+    <!-- Scene 7: My Reflection -->
+    <div class="scene hidden" id="scene6">
+        <div class="discord-container">
+            <div class="discord-header">
+                <div class="discord-header-icon">❤️</div>
+                <div class="discord-header-info">
+                    <h3>What This All Meant to Me</h3>
+                    <span>From that first "لا" to now...</span>
+                </div>
+            </div>
+            <div class="discord-messages" id="messages6"></div>
+        </div>
+        <button class="continue-btn" onclick="nextScene(7)">The question →</button>
+    </div>
+
+    <!-- Scene 8: Valentine Question -->
+    <div class="scene hidden" id="questionScene">
+        <div class="glass-card">
+            <h1>Will You Be My Valentine? 💕</h1>
+            <p>From "لا" to "Yeah ok"... you finally let me in.<br>
+            Now I want to be in your heart forever.</p>
+            <div class="btn-container">
+                <button class="btn btn-yes" onclick="revealGift()">Yes, of course! 💍</button>
+                <button class="btn btn-arabic" onclick="revealGift()">نعم، حبيبي ❤️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 9: Gift Reveal -->
+    <div id="revealSection">
+        <div class="teddy-container">
+            🧸
+            <div class="flowers">💐</div>
+        </div>
+        <div class="gift-card">
+            <div style="font-family: 'Amiri', serif; color: #8b4513; margin-bottom: 10px;">Your Special Gift Code:</div>
+            <div class="gift-code" id="giftCode">YOUR-CODE-HERE</div>
+        </div>
+        <div class="final-message">
+            From Discord to forever...<br>
+            <span style="font-family: 'Amiri', serif; font-size: 1.5rem;">حبيبتي إلى الأبد</span>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        const audioBtn = document.getElementById('audioBtn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                audioBtn.innerHTML = '🎵';
+                audioBtn.classList.remove('playing');
+            } else {
+                audio.play().catch(e => console.log("Audio play failed:", e));
+                audioBtn.innerHTML = '🔊';
+                audioBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // ALL YOUR DISCORD MESSAGES organized by scene
+        const chatData = {
+            1: [ // Hard to get
+                { user: 'you', text: ':allears:', time: '3:24 AM', emoji: '👂' },
+                { user: 'her', text: 'لا', time: '3:31 AM', emoji: '💜' },
+                { user: 'you', text: 'نوووو يييييي', time: '3:33 AM', emoji: '😭' },
+                { user: 'you', text: 'u can hate i allow it', time: '3:33 AM', emoji: '😔' },
+                { user: 'her', text: 'احسك طفشان', time: '3:34 AM', emoji: '💜', arabic: true },
+                { user: 'you', text: ':19dollarinsanity:', time: '3:35 AM', emoji: '😂' },
+                { user: 'you', text: '‏ياس بس هذا مو السبب ليش كلمتك', time: '3:36 AM', emoji: '😏', arabic: true },
+                { user: 'her', text: 'اجل', time: '3:36 AM', emoji: '💜', arabic: true },
+                { user: 'you', text: 'i was going thru my dms n i saw u so i said y not', time: '3:39 AM', emoji: '😌' },
+                { user: 'you', text: 'why am i not allowed to?', time: '3:39 AM', emoji: '🥺' },
+                { user: 'her', text: 'So u are bored', time: '3:39 AM', emoji: '💜' },
+                { user: 'you', text: 'if thats what u think tbh i js saw the mc server we used to play on so i js looked for ur dms', time: '3:42 AM', emoji: '🎮' },
+                { user: 'you', text: 'u sound so srs ur scaring me', time: '3:42 AM', emoji: '😰' },
+                { user: 'her', text: 'Okay', time: '3:43 AM', emoji: '💜' },
+                { user: 'you', text: 'wat', time: '3:45 AM', emoji: '😳' },
+                { user: 'you', text: 'okay for what', time: '3:45 AM', emoji: '🤔' },
+                { user: 'her', text: 'Byeee', time: '3:45 AM', emoji: '💜' },
+                { user: 'you', text: 'ur excused i give u permission to leave', time: '3:46 AM', emoji: '😤' }
+            ],
+            2: [ // The real reason
+                { user: 'you', text: 'if i told u the real reason y i txtd u would u make dun of it?', time: '9:22 AM', emoji: '🙈' },
+                { user: 'her', text: 'prolly', time: '11:22 AM', emoji: '💜' },
+                { user: 'her', text: 'who?', time: '11:22 AM', emoji: '💜' },
+                { user: 'you', text: 'idk', time: '4:27 PM', emoji: '😅' },
+                { user: 'you', text: 'y do i have em added?', time: '4:27 PM', emoji: '🤷' },
+                { user: 'you', text: 'gulp', time: '4:29 PM', emoji: '😰' },
+                { user: 'her', text: '??', time: '3:52 AM', emoji: '💜' },
+                { user: 'her', text: 'Yes', time: '3:52 AM', emoji: '💜' },
+                { user: 'you', text: 'idk might be my altt idk tbh could be a hacker cuz i got hacked recently could be anythin', time: '4:08 AM', emoji: '💻' },
+                { user: 'her', text: 'Ok say', time: '4:09 AM', emoji: '💜' },
+                { user: 'you', text: 'i cant u will make fun of me', time: '4:10 AM', emoji: '🙈' },
+                { user: 'her', text: 'Ok i wont', time: '4:10 AM', emoji: '💜' },
+                { user: 'you', text: 'wallah?', time: '4:11 AM', emoji: '🤲', arabic: true },
+                { user: 'her', text: 'Wallah i try', time: '4:11 AM', emoji: '💜', arabic: true },
+                { user: 'you', text: 'atleast dont tell anyone', time: '4:14 AM', emoji: '🤫' },
+                { user: 'her', text: 'Who🤣', time: '4:15 AM', emoji: '💜' },
+                { user: 'you', text: 'idk everyone in genreal', time: '4:15 AM', emoji: '🌍' },
+                { user: 'her', text: 'Ok', time: '4:15 AM', emoji: '💜' }
+            ],
+            3: [ // The past & apology
+                { user: 'her', text: 'I cant tell if ur serious', time: '4:24 AM', emoji: '💜' },
+                { user: 'you', text: 'wallah i wouldnt lie abt stuff like', time: '4:27 AM', emoji: '🤲', arabic: true },
+                { user: 'her', text: 'Oh you would', time: '4:27 AM', emoji: '💜' },
+                { user: 'you', text: 'as if rn im having it but i js try to be as calm as i can', time: '4:27 AM', emoji: '😔' },
+                { user: 'you', text: 'im way diff than b4', time: '4:27 AM', emoji: '😌' },
+                { user: 'her', text: 'No reason?', time: '4:28 AM', emoji: '💜' },
+                { user: 'you', text: 'maybe back there would be a chance but me going through it changed my prespective', time: '4:28 AM', emoji: '🤔' },
+                { user: 'you', text: 'thats the thing idk from... like my heart js starts racing i start to worry and i feel i cant breath... its annoying me sm... thats y i wanna kms n get it over w', time: '4:28 AM', emoji: '💔' },
+                { user: 'her', text: 'Karma maybe ?', time: '4:29 AM', emoji: '💜' },
+                { user: 'you', text: 'from?', time: '4:29 AM', emoji: '😳' },
+                { user: 'her', text: 'Lol', time: '4:29 AM', emoji: '💜' },
+                { user: 'you', text: 'what?', time: '4:30 AM', emoji: '😕' },
+                { user: 'her', text: 'Nothing', time: '4:30 AM', emoji: '💜' },
+                { user: 'you', text: 'mb', time: '4:37 AM', emoji: '😔' },
+                { user: 'you', text: 'nvm', time: '4:37 AM', emoji: '🤐' },
+                { user: 'her', text: 'Yeah lets not "vent"', time: '4:37 AM', emoji: '💜' },
+                { user: 'you', text: 'bro if im that much bothering u js block me n u wont get my msgs', time: '4:38 AM', emoji: '😤' },
+                { user: 'her', text: 'No ur funny', time: '4:39 AM', emoji: '💜' },
+                { user: 'you', text: 'how?', time: '4:39 AM', emoji: '🤔' },
+                { user: 'you', text: 'idk y ur actin like this', time: '4:39 AM', emoji: '😕' },
+                { user: 'her', text: 'Looool', time: '4:40 AM', emoji: '💜' },
+                { user: 'her', text: 'You and ur happy girlfriend', time: '4:47 AM', emoji: '💜' },
+                { user: 'you', text: 'i broke up w her a yr and a half a ago', time: '4:48 AM', emoji: '💔' },
+                { user: 'you', text: 'i dont talk to her anymore', time: '4:48 AM', emoji: '🤐' },
+                { user: 'her', text: 'So?', time: '4:48 AM', emoji: '💜' },
+                { user: 'you', text: 'yh what did i do', time: '4:49 AM', emoji: '😕' },
+                { user: 'her', text: 'U dont remember ?', time: '4:49 AM', emoji: '💜' },
+                { user: 'you', text: 'thats why i asked u in the first place to talk abt it', time: '4:50 AM', emoji: '🙏' },
+                { user: 'her', text: 'Um no', time: '4:50 AM', emoji: '💜' },
+                { user: 'you', text: 'lemme guess is it when she talked to u?', time: '4:51 AM', emoji: '🤔' },
+                { user: 'her', text: 'Yeah and', time: '4:52 AM', emoji: '💜' },
+                { user: 'you', text: 'lemme clear my name maan made a gc w u n her i wouldve nvr done that', time: '4:52 AM', emoji: '😤' },
+                { user: 'you', text: 'y tf would i make u guys talk to each other thats the worst idea ever', time: '4:53 AM', emoji: '😡' },
+                { user: 'her', text: 'Did u like me at the time or what i dont understand', time: '4:53 AM', emoji: '💜' },
+                { user: 'you', text: 'why what makes u think tht', time: '4:55 AM', emoji: '😳' },
+                { user: 'her', text: 'U were flirting with me while having a gf ?', time: '4:56 AM', emoji: '💜' },
+                { user: 'you', text: 'we werent rlly tgthr at that time because we wanted a "break" and yh i used to fw u heavy i didnt push things further tho', time: '4:57 AM', emoji: '😔' },
+                { user: 'you', text: 'but thats like almost 2 yrs ago ur gna still hold it against me?', time: '4:57 AM', emoji: '🥺' },
+                { user: 'her', text: 'Yes', time: '5:00 AM', emoji: '💜' },
+                { user: 'you', text: 'how am i supposed to make up for it cuz idk if yk i apologized to u', time: '5:01 AM', emoji: '🙏' },
+                { user: 'her', text: 'U didnt apologize', time: '5:01 AM', emoji: '💜' },
+                { user: 'you', text: 'u sure?', time: '5:02 AM', emoji: '🤔' },
+                { user: 'her', text: 'I dont recall', time: '5:02 AM', emoji: '💜' },
+                { user: 'you', text: 'ur right i didnt apologize properly. im sorry for what happened and for putting u in that situation. i shouldnt have let my ex get involved or cause drama with u and that was on me and i understand why it wasnt okay.', time: '5:06 AM', emoji: '🙏' },
+                { user: 'her', text: 'Thx', time: '5:06 AM', emoji: '💜' }
+            ],
+            4: [ // Making up & getting closer
+                { user: 'you', text: 'so are we on good terms now ya susu?', time: '5:08 AM', emoji: '🥺', arabic: true },
+                { user: 'her', text: 'Sure', time: '5:08 AM', emoji: '💜' },
+                { user: 'you', text: 'i will take that its better then a no', time: '5:09 AM', emoji: '😅' },
+                { user: 'her', text: '👍', time: '5:09 AM', emoji: '💜' },
+                { user: 'you', text: 'so you havent told me yet what games do u still play?', time: '5:10 AM', emoji: '🎮' },
+                { user: 'her', text: 'valo mc outlast atm', time: '5:12 AM', emoji: '💜' },
+                { user: 'you', text: 'its been so long since i played val wallah i miss it sm', time: '5:13 AM', emoji: '😢', arabic: true },
+                { user: 'you', text: 'whats atm?', time: '5:13 AM', emoji: '🤔' },
+                { user: 'her', text: 'at the moment', time: '5:14 AM', emoji: '💜' },
+                { user: 'you', text: 'bro my dumbass js realised i thought there was a game called atm', time: '5:14 AM', emoji: '😂' },
+                { user: 'you', text: 'can i play val if im here in canada with ppl in the gcc', time: '5:14 AM', emoji: '🎮' },
+                { user: 'her', text: 'Different region', time: '5:15 AM', emoji: '💜' },
+                { user: 'you', text: 'damn i got banned even tho they locked my acc cuz im too good', time: '5:16 AM', emoji: '😎' },
+                { user: 'you', text: 'are u down to play mc anytime soon?', time: '5:16 AM', emoji: '🎮' },
+                { user: 'her', text: 'No not yet', time: '5:17 AM', emoji: '💜' },
+                { user: 'you', text: 'why not why do i feel like i have restricted access', time: '5:18 AM', emoji: '😔' },
+                { user: 'her', text: 'Too fast', time: '5:19 AM', emoji: '💜' },
+                { user: 'you', text: 'right i need rank up first', time: '5:19 AM', emoji: '😅' },
+                { user: 'you', text: 'wb callin?', time: '5:19 AM', emoji: '📞' },
+                { user: 'her', text: 'No', time: '5:19 AM', emoji: '💜' },
+                { user: 'you', text: ':8603frogstickersgg:', time: '5:20 AM', emoji: '🐸' },
+                { user: 'you', text: 'so js texting?', time: '5:20 AM', emoji: '💬' },
+                { user: 'her', text: 'Why are u suddenly trying to get so close to me', time: '5:20 AM', emoji: '💜' },
+                { user: 'you', text: 'i dont have the answer rn but time will tell', time: '5:23 AM', emoji: '🤔' },
+                { user: 'her', text: 'Girl?', time: '5:23 AM', emoji: '💜' },
+                { user: 'you', text: 'js getting to know u better thats all', time: '5:24 AM', emoji: '😌' },
+                { user: 'you', text: 'basic human interactions', time: '5:24 AM', emoji: '🤷' },
+                { user: 'her', text: 'Hm', time: '5:24 AM', emoji: '💜' },
+                { user: 'you', text: 'dw having a little curuosity isnt gna hurt', time: '5:27 AM', emoji: '😏' },
+                { user: 'her', text: 'Okay', time: '5:28 AM', emoji: '💜' },
+                { user: 'you', text: 'so how have you been?', time: '5:29 AM', emoji: '😊' },
+                { user: 'her', text: 'Im good hru', time: '5:30 AM', emoji: '💜' },
+                { user: 'you', text: 'im doing better now that im talking to you', time: '5:32 AM', emoji: '❤️' }
+            ],
+            5: [ // Moving to socials
+                { user: 'her', text: 'بدينا', time: '5:32 AM', emoji: '💜', arabic: true },
+                { user: 'you', text: 'would it be cool if i added on tiktok or insta?', time: '5:32 AM', emoji: '📱' },
+                { user: 'you', text: 'what', time: '5:32 AM', emoji: '😳' },
+                { user: 'her', text: 'Ur so sus', time: '5:32 AM', emoji: '💜' },
+                { user: 'you', text: 'ok mb idk how to talk', time: '5:32 AM', emoji: '😅' },
+                { user: 'you', text: 'bro im not a terrorist if u still think that', time: '5:33 AM', emoji: '😤' },
+                { user: 'her', text: 'Wsh terrorist', time: '5:33 AM', emoji: '💜', arabic: true },
+                { user: 'you', text: 'nvm u dont rmbr', time: '5:33 AM', emoji: '🤐' },
+                { user: 'you', text: 'but yes or no?', time: '5:33 AM', emoji: '🤞' },
+                { user: 'her', text: 'Yeah ok', time: '5:35 AM', emoji: '💜' },
+                { user: 'you', text: 'leshhh goo so i add u on tt or insta or should i add u on both?', time: '5:37 AM', emoji: '🚀' },
+                { user: 'her', text: 'Yeah tiktok', time: '5:43 AM', emoji: '💜' },
+                { user: 'her', text: 'vyne?', time: '5:43 AM', emoji: '💜' },
+                { user: 'you', text: 'wym vyne/', time: '5:45 AM', emoji: '🤔' },
+                { user: 'her', text: 'Whats ur tiktok', time: '5:45 AM', emoji: '💜' },
+                { user: 'you', text: 'vyne.inc', time: '5:46 AM', emoji: '✨' },
+                { user: 'you', text: 'but how yk', time: '5:46 AM', emoji: '😳' },
+                { user: 'her', text: 'Ok)', time: '5:46 AM', emoji: '💜' }
+            ],
+            6: [ // My reflection (added narrative)
+                { user: 'story', text: 'From that very first "لا"...', time: 'Now', emoji: '💭' },
+                { user: 'story', text: 'You had me chasing, wondering, hoping.', time: 'Now', emoji: '🏃' },
+                { user: 'story', text: 'Every "No" just made me want to try harder.', time: 'Now', emoji: '💪' },
+                { user: 'story', text: 'When you finally said "Yeah ok" to TikTok...', time: 'Now', emoji: '🎉' },
+                { user: 'story', text: 'I felt like I won the lottery.', time: 'Now', emoji: '🏆' },
+                { user: 'story', text: 'You went from playing hard to get...', time: 'Now', emoji: '🎭' },
+                { user: 'story', text: 'To being the person I think about all day.', time: 'Now', emoji: '💭' },
+                { user: 'story', text: '"im doing better now that im talking to you"', time: 'Now', emoji: '❤️' },
+                { user: 'story', text: 'That line lives in my head rent free.', time: 'Now', emoji: '🏠' },
+                { user: 'story', text: 'You are my حبي, my عمري, my everything.', time: 'Now', emoji: '💕', arabic: true },
+                { user: 'story', text: 'And now I have one last question...', time: 'Now', emoji: '💍' }
+            ]
+        };
+
+        function startStory() {
+            if (!isPlaying) toggleMusic();
+            document.getElementById('introScene').classList.add('hidden');
+            document.getElementById('scene1').classList.remove('hidden');
+            loadMessages(1);
+        }
+
+        function loadMessages(sceneNum) {
+            const container = document.getElementById(`messages${sceneNum}`);
+            const messages = chatData[sceneNum];
+            
+            let delay = 0;
+            messages.forEach((msg, index) => {
+                delay += 800 + Math.random() * 400;
+                
+                setTimeout(() => {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `discord-message ${msg.user === 'her' ? '' : 'fade-in'}`;
+                    msgDiv.style.animationDelay = '0s';
+                    
+                    const isHer = msg.user === 'her';
+                    const isStory = msg.user === 'story';
+                    
+                    msgDiv.innerHTML = `
+                        <div class="discord-avatar ${isHer ? 'her' : ''}">${isStory ? '❤️' : msg.emoji}</div>
+                        <div class="discord-content">
+                            <div class="discord-username ${isHer ? 'her' : (isStory ? 'you' : '')}">
+                                ${isHer ? 'soulmate 💜' : (isStory ? 'My Heart' : 'me')}
+                                <span class="discord-time">${msg.time}</span>
+                            </div>
+                            <div class="discord-text ${msg.arabic ? 'arabic' : ''}">${msg.text}</div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(msgDiv);
+                    container.scrollTop = container.scrollHeight;
+                }, delay);
+            });
+        }
+
+        function nextScene(num) {
+            document.getElementById(`scene${num-1}`).classList.add('hidden');
+            
+            if (num === 7) {
+                document.getElementById('questionScene').classList.remove('hidden');
+                burstConfetti();
+            } else {
+                document.getElementById(`scene${num}`).classList.remove('hidden');
+                loadMessages(num);
+            }
+        }
+
+        function revealGift() {
+            document.getElementById('questionScene').classList.add('hidden');
+            document.getElementById('revealSection').style.display = 'flex';
+            
+            for(let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.innerHTML = ['❤️','💕','💖','💗','💝'][Math.floor(Math.random()*5)];
+                    confetti.style.left = '50%';
+                    confetti.style.top = '50%';
+                    confetti.style.fontSize = (20 + Math.random()*30) + 'px';
+                    
+                    const angle = (Math.PI * 2 * i) / 50;
+                    const dist = 300 + Math.random() * 400;
+                    confetti.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                    confetti.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                    
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 20);
+            }
+        }
+
+        function burstConfetti() {
+            for(let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.style.cssText = `position:fixed;left:50%;top:50%;font-size:2rem;pointer-events:none;z-index:1000;`;
+                    heart.innerHTML = ['❤️','💕','💖'][Math.floor(Math.random()*3)];
+                    
+                    const angle = (Math.PI * 2 * i) / 30;
+                    const velocity = 200 + Math.random() * 300;
+                    
+                    heart.animate([
+                        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+                        { transform: `translate(calc(-50% + ${Math.cos(angle)*velocity}px), calc(-50% + ${Math.sin(angle)*velocity}px)) scale(0)`, opacity: 0 }
+                    ], { duration: 1500, easing: 'ease-out' });
+                    
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1500);
+                }, i * 30);
+            }
+        }
+
+        document.getElementById('giftCode').textContent = 'YOUR-CODE-HERE';
+    </script>
+</body>
+</html>
